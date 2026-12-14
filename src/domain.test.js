@@ -28,9 +28,10 @@ describe('payout failure transition', () => {
     expect(gatewayResult('FAILED')).toEqual({ result: 'FAILED', payoutStatus: 'FAILED' });
     expect(gatewayResult('TIMEOUT')).toEqual({ result: 'UNKNOWN', payoutStatus: 'PENDING' });
   });
-  it('resolves an unknown payment to paid or failed after status query', () => {
+  it('resolves known status queries and keeps timed-out queries unknown', () => {
     expect(queriedPayoutStatus('SUCCESS')).toBe('PAID');
     expect(queriedPayoutStatus('FAILED')).toBe('FAILED');
+    expect(queriedPayoutStatus('TIMEOUT')).toBe('UNKNOWN');
   });
 });
 

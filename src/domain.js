@@ -17,7 +17,9 @@ export function gatewayResult(scenario) {
 }
 
 export function queriedPayoutStatus(scenario) {
-  return scenario === 'SUCCESS' ? 'PAID' : 'FAILED';
+  if (scenario === 'SUCCESS') return 'PAID';
+  if (scenario === 'FAILED') return 'FAILED';
+  return 'UNKNOWN';
 }
 
 export function hasActivePolicy(policies, productId, customerId) {

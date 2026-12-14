@@ -1,6 +1,7 @@
 import './styles.css';
 import Chart from 'chart.js/auto';
 import { validateWithdrawal, failedPayoutStatus, gatewayResult, queriedPayoutStatus, hasActivePolicy } from './domain.js';
+import { MVC_ROUTES, mvcPagePath } from './backend-contract.js';
 let financeChart;
 
 // ------------------------------------------------------------------
@@ -102,7 +103,7 @@ const NAV = [
 // ------------------------------------------------------------------
 const failedCount = id => S.attempts.filter(a => a.payoutId === id && a.result === 'FAILED').length;
 const unknownOpen = id => S.attempts.some(a => a.payoutId === id && a.result === 'UNKNOWN');
-const todaysWithdrawn = () => S.withdrawals.filter(w => w.customerId === S.user?.id && w.at.slice(0,10) === now().slice(0,10) && w.status === 'SUCCESS').reduce((a,w)=>a+w.amount,0);
+const todaysWithdrawn = () => S.withdrawals.filter(w => w.customerId === S.user?.id && w.at.slice(0,10) === now().slice(0,10) && ['PENDING','SUCCESS'].includes(w.status)).reduce((a,w)=>a+w.amount,0);
 const available = () => walletBalance() - S.withdrawals.filter(w => w.customerId === S.user?.id && w.status === 'PENDING').reduce((a,w)=>a+w.amount,0);
 
 function audit(action, target, outcome) {
@@ -170,7 +171,15 @@ function checkStatus(id) {
   if (!attempt) return { ok: false, msg: 'Nothing to check for this payout.' };
 
   const payout = S.payouts.find(item => item.id === id);
-  if (queriedPayoutStatus(S.scenario) !== 'PAID') {
+  attempt.queryAttempts = (attempt.queryAttempts || 0) + 1;
+  const status = queriedPayoutStatus(S.scenario);
+  if (status === 'UNKNOWN') {
+    attempt.reason = `Status is still unknown after query ${attempt.queryAttempts} of 3`;
+    payout.status = 'PENDING';
+    audit('QUERY_STATUS', `P-${id}`, 'UNKNOWN');
+    return { ok: false, msg: `${attempt.reason}. The payout remains Pending and cannot be resent.` };
+  }
+  if (status === 'FAILED') {
     attempt.result = 'FAILED';
     attempt.reason = 'Confirmed not paid by the gateway';
     payout.status = 'FAILED';
@@ -263,7 +272,7 @@ function layout(title, body, active) {
       <div class="who"><b>${esc(u.name)}</b>${esc(u.role.replace(/_/g,' ').toLowerCase())}
         <div style="margin-top:8px"><a href="#/logout">Log out</a></div></div>
     </aside>
-    <main>
+    <main data-mvc-path="${esc(mvcPagePath())}">
       <div class="banner">Prototype for design review. Data is simulated and kept until you close this tab or press Reset demo data. Demo roles and routes are illustrative.</div>
       <div class="topbar"><h1>${title}</h1>
         <button class="ghost small" data-action="reset">Reset demo data</button></div>
@@ -292,7 +301,7 @@ function pRegister() {
   return `<div class="login">
     <h2 style="margin-top:0">Register</h2>
     ${notice(r)}
-    <form data-form="register">
+    <form data-form="register" data-mvc-method="${MVC_ROUTES.register.method}" data-mvc-action="${MVC_ROUTES.register.path}">
       <div class="field"><label for="rn">Full name</label><input id="rn" name="name" required></div>
       <div class="field"><label for="ru">Username</label><input id="ru" name="username" required></div>
       <div class="field"><label for="rm">Mobile number</label><input id="rm" name="mobile" required></div>
@@ -336,8 +345,8 @@ function payoutTable(list, staff) {
     <td class="num mono">${money(p.amount).replace('RM ','')}</td>
     <td>${pill(p.status)}</td>
     <td>${staff ? `<div class="row-actions">
-        ${p.status==='PENDING' ? `<button class="small" data-action="disburse" data-id="${p.id}">Disburse</button>` : ''}
-        ${p.status==='FAILED' ? `<button class="small ghost" data-action="retry" data-id="${p.id}">Retry</button>` : ''}
+        ${p.status==='PENDING' ? `<button class="small" data-action="disburse" data-id="${p.id}" data-mvc-method="POST" data-mvc-action="${MVC_ROUTES.payoutDisburse(p.id)}">Disburse</button>` : ''}
+        ${p.status==='FAILED' ? `<button class="small ghost" data-action="retry" data-id="${p.id}" data-mvc-method="POST" data-mvc-action="${MVC_ROUTES.payoutRetry(p.id)}">Retry</button>` : ''}
       </div>` : ''}</td>
   </tr>`).join('')}</tbody></table>`;
 }
@@ -356,7 +365,8 @@ function pPayoutResult(id) {
   const r = takeFb('payout-' + id);
   const at = S.attempts.filter(a => a.payoutId === p.id);
   const canRetry = p.status === 'FAILED' && failedCount(p.id) < 3;
-  const canCheck = unknownOpen(p.id);
+  const unknownAttempt = [...at].reverse().find(a => a.result === 'UNKNOWN');
+  const canCheck = Boolean(unknownAttempt && (unknownAttempt.queryAttempts || 0) < 3);
   return layout(`Payout P-${p.id}`, `
     ${notice(r)}
     <div class="panel">
@@ -367,9 +377,10 @@ function pPayoutResult(id) {
         <div><label>Beneficiary</label>${esc(p.beneficiary)}</div>
       </div>
       <div class="actions" style="margin-top:16px">
-        ${p.status==='PENDING' && !canCheck ? `<button data-action="disburse" data-id="${p.id}">Disburse</button>` : ''}
-        ${p.status==='FAILED' ? `<button data-action="retry" data-id="${p.id}" ${canRetry?'':'disabled'}>Retry</button>` : ''}
-        ${canCheck ? `<button class="ghost" data-action="check" data-id="${p.id}">Check status</button>` : ''}
+        ${p.status==='PENDING' && !canCheck && !unknownOpen(p.id) ? `<button data-action="disburse" data-id="${p.id}" data-mvc-method="POST" data-mvc-action="${MVC_ROUTES.payoutDisburse(p.id)}">Disburse</button>` : ''}
+        ${p.status==='FAILED' ? `<button data-action="retry" data-id="${p.id}" data-mvc-method="POST" data-mvc-action="${MVC_ROUTES.payoutRetry(p.id)}" ${canRetry?'':'disabled'}>Retry</button>` : ''}
+        ${canCheck ? `<button class="ghost" data-action="check" data-id="${p.id}">Check status (${unknownAttempt.queryAttempts || 0}/3)</button>` : ''}
+        ${unknownAttempt && !canCheck ? '<span class="muted">Still Pending after 3 status queries; review manually.</span>' : ''}
       </div>
       ${p.status==='FAILED' && !canRetry ? '<p class="steps">Retry limit reached. Escalate for manual review.</p>' : ''}
     </div>
@@ -411,9 +422,9 @@ function pWithdraw() {
     ${r && r.ok ? notice(r) : ''}
     <div class="panel" style="max-width:520px">
       <p class="muted" style="margin-top:0">Available now: <span class="mono">${money(available())}</span>. Minimum RM 10.00. Daily limit RM 5,000.00.</p>
-      <form data-form="withdraw">
+      <form data-form="withdraw" data-mvc-method="${MVC_ROUTES.withdrawalCreate.method}" data-mvc-action="${MVC_ROUTES.withdrawalCreate.path}">
         <div class="field"><label for="wb">Bank account</label>
-          <select id="wb" name="bank">${S.bankAccounts.map(b => `<option value="${b.id}">${esc(b.bank)} ${b.masked}</option>`).join('')}</select></div>
+          <select id="wb" name="bankAccountId">${S.bankAccounts.map(b => `<option value="${b.id}">${esc(b.bank)} ${b.masked}</option>`).join('')}</select></div>
         <div class="field"><label for="wa">Amount (RM)</label>
           <input id="wa" name="amount" inputmode="decimal" value="${esc(f.amount||'')}" aria-describedby="wa-err"></div>
         ${r && !r.ok ? `<div id="wa-err" class="notice err" role="alert">${esc(r.msg)}</div>` : ''}
@@ -450,7 +461,7 @@ function pReinvestForm(pid) {
       <div class="grid2"><div><label>Premium</label><div class="figure" style="font-size:1.5rem">${money(p.premium)}</div></div>
       <div><label>Balance after purchase</label><div class="mono">${money(available() - p.premium)}</div></div></div>
       <div class="actions" style="margin-top:16px">
-        <button data-action="purchase" data-id="${p.id}" ${dup ? 'disabled' : ''}>Pay ${money(p.premium)} from eMoney</button>
+        <button data-action="purchase" data-id="${p.id}" data-mvc-method="${MVC_ROUTES.reinvest.method}" data-mvc-action="${MVC_ROUTES.reinvest.path}" ${dup ? 'disabled' : ''}>Pay ${money(p.premium)} from eMoney</button>
         <a class="btn ghost" href="#/products">Back</a>
       </div>
       ${dup ? '<p class="steps">You already hold an active policy for this product.</p>' : ''}
@@ -482,7 +493,7 @@ function pSimulator() {
     ${notice(r)}
     <p class="muted">Sets how the simulated Maybank gateway answers every send from now on.</p>
     <div class="panel" style="max-width:620px">
-      <form data-form="sim">
+      <form data-form="sim" data-mvc-method="${MVC_ROUTES.simulatorScenario.method}" data-mvc-action="${MVC_ROUTES.simulatorScenario.path}">
         ${opts.map(([v,l,d]) => `<div class="field" style="display:flex;gap:12px;align-items:flex-start">
           <input type="radio" id="sc-${v}" name="scenario" value="${v}" ${S.scenario===v?'checked':''} style="margin-top:4px">
           <label for="sc-${v}" style="color:var(--ink);margin:0"><b style="font-weight:600">${l}</b><br><span class="muted">${d}</span></label></div>`).join('')}
@@ -497,13 +508,21 @@ function pRecon() {
   return layout('Reconciliation', `
     ${notice(r)}
     <p class="muted">Compares what the system paid with the bank's records. Matching checks the reference and the amount.</p>
-    <div class="actions"><button data-action="recon">Run reconciliation</button></div>
+    <div class="actions"><button data-action="recon" data-mvc-method="${MVC_ROUTES.reconciliationRuns.method}" data-mvc-action="${MVC_ROUTES.reconciliationRuns.path}">Run reconciliation</button></div>
     ${last ? `<h2>Last run ${last.id} <span class="muted" style="font-weight:400;font-size:14px">${last.at}</span></h2>
+      <p><a href="#/reconciliation/runs/${last.id}">View reconciliation result</a></p>
       <div class="grid2"><div class="panel"><label>Matched</label><div class="figure">${last.matched}</div></div>
-      <div class="panel"><label>Unmatched and suspense</label><div class="figure">${last.unmatched + last.suspense}</div></div></div>
-      <table><thead><tr><th>Reference</th><th class="num">System</th><th class="num">Bank</th><th>Result</th><th>Reason</th></tr></thead><tbody>
-      ${last.rows.map(x => `<tr><td class="mono">${x.ref||'—'}</td><td class="num mono">${x.internal}</td><td class="num mono">${x.bank}</td><td>${pill(x.status)}</td><td>${esc(x.reason)}</td></tr>`).join('')}
-      </tbody></table>` : '<div class="list-empty">No run yet.</div>'}`, 'reconciliation');
+      <div class="panel"><label>Unmatched and suspense</label><div class="figure">${last.unmatched + last.suspense}</div></div></div>` : '<div class="list-empty">No run yet.</div>'}`, 'reconciliation');
+}
+
+function pReconResult(id) {
+  const run = S.runs.find(item => item.id === Number(id));
+  if (!run) return layout('Reconciliation result', '<div class="list-empty">No run with that number.</div>', 'reconciliation');
+  return layout(`Reconciliation run ${run.id}`, `
+    <p class="muted">${run.at} · ${run.matched} matched · ${run.unmatched} unmatched · ${run.suspense} suspense</p>
+    <table><thead><tr><th>Reference</th><th class="num">System</th><th class="num">Bank</th><th>Result</th><th>Reason</th></tr></thead><tbody>
+      ${run.rows.map(x => `<tr><td class="mono">${x.ref||'—'}</td><td class="num mono">${x.internal}</td><td class="num mono">${x.bank}</td><td>${pill(x.status)}</td><td>${esc(x.reason)}</td></tr>`).join('')}
+    </tbody></table><p><a href="#/reconciliation">Back to reconciliation</a></p>`, 'reconciliation');
 }
 
 function pCompReports() {
@@ -539,7 +558,7 @@ function pAdminUsers() {
   return layout('Users and roles', `
     <table><thead><tr><th>Name</th><th>Username</th><th>Role</th></tr></thead><tbody>
     ${S.users.map(u => `<tr><td>${esc(u.name)}</td><td class="mono">${esc(u.username)}</td><td>
-      <select aria-label="Role for ${esc(u.name)}" data-role-for="${u.id}">
+      <select aria-label="Role for ${esc(u.name)}" data-role-for="${u.id}" data-mvc-method="POST" data-mvc-action="${MVC_ROUTES.adminRole(u.id)}">
         ${['CUSTOMER','FINANCE_OFFICER','COMPLIANCE_OFFICER','SYSTEM_ADMIN'].map(r => `<option ${r===u.role?'selected':''}>${r}</option>`).join('')}
       </select></td></tr>`).join('')}
     </tbody></table>`, 'admin/users');
@@ -579,7 +598,7 @@ function render() {
     case 'notifications': html = pNotifications(); break;
     case 'payouts': html = b ? pPayoutResult(b) : pPayouts(); break;
     case 'simulator': html = pSimulator(); break;
-    case 'reconciliation': html = pRecon(); break;
+    case 'reconciliation': html = b === 'runs' && c ? pReconResult(c) : pRecon(); break;
     case 'compliance': html = b === 'audit-logs' ? pAudit() : pCompReports(); break;
     case 'admin': html = pAdminUsers(); break;
     default: html = layout('Not found', '<div class="list-empty">This page does not exist in the prototype.</div>', '');
@@ -609,9 +628,10 @@ document.addEventListener('click', e => {
   if (act === 'retry')    { res = retry(id);    fb(key, res); back = `payouts/${id}`; }
   if (act === 'check')    { res = checkStatus(id); fb(key, res); back = `payouts/${id}`; }
   if (act === 'purchase') { res = purchase(id); if (res.ok) { fb('reinvest', res); go('reinvest/' + res.id); return; } fb('reinvest', res); back = `reinvest/new?productId=${id}`; }
-  if (act === 'recon')    { const run = runRecon(); fb('recon', {ok:true, msg:`Run ${run.id} finished: ${run.matched} matched, ${run.unmatched + run.suspense} to review.`}); back = 'reconciliation'; }
+  if (act === 'recon')    { res = runRecon(); fb('recon', {ok:true, msg:`Run ${res.id} finished: ${res.matched} matched, ${res.unmatched + res.suspense} to review.`}); back = 'reconciliation'; }
   if (back !== null) {
     save();
+    if (act === 'recon' && res?.id) back = `reconciliation/runs/${res.id}`;
     if (location.hash === '#/' + back) render(); else go(back);
   }
 });
@@ -631,7 +651,7 @@ document.addEventListener('submit', e => {
   if (kind === 'withdraw') {
     const d = Object.fromEntries(new FormData(f));
     const amt = Number(String(d.amount).replace(/,/g,''));
-    const res = withdraw(amt, d.bank);
+    const res = withdraw(amt, d.bankAccountId);
     if (res.ok) { fb('withdraw', res); fb('wallet', res); go('wallet'); return; }
     S.feedback['withdrawForm'] = { amount: d.amount }; fb('withdraw', res); render(); return;
   }
