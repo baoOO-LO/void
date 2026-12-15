@@ -3,7 +3,7 @@
 <head th:replace="~{layout :: head('Withdraw to Bank')}"></head>
 <body>
 <div th:replace="~{layout :: shell('Withdraw to Bank', ~{::section})}">
-<section class="card p-4 form-card"><p>Minimum RM 10.00. Daily limit RM 5,000.00. Demo only.</p><form th:action="@{/wallet/withdrawals}" method="post"><label class="form-label" for="bankAccountId">Bank account ID</label><input class="form-control mb-3" id="bankAccountId" name="bankAccountId" type="number" required><label class="form-label" for="amount">Amount (RM)</label><input class="form-control mb-3" id="amount" name="amount" type="number" min="10" step="0.01" required><button class="btn btn-primary">Submit withdrawal</button></form></section>
+<section class="card p-4 form-card"><div class="alert alert-info" th:if="${message}" th:text="${message}"></div><p>Available balance: <strong th:text="${availableBalance}">RM 0.00</strong>. Minimum RM 10.00. Daily limit RM 5,000.00. Demo rules based on proposed team values.</p><form th:action="@{/wallet/withdrawals}" method="post"><label class="form-label" for="bankAccountId">Bank account ID</label><input class="form-control mb-3" id="bankAccountId" name="bankAccountId" type="text" required><label class="form-label" for="amount">Amount (RM)</label><input class="form-control mb-3" id="amount" name="amount" type="number" min="10" step="0.01" required><button class="btn btn-primary">Submit withdrawal</button></form></section>
 </div>
 </body>
 </html>

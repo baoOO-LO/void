@@ -6,12 +6,13 @@
 <section>
   <div class="alert alert-info" th:if="${message}" th:text="${message}"></div>
   <p>Switch to System Administrator to change a seeded user's demo role.</p>
-  <div class="table-responsive"><table class="table table-striped align-middle"><thead><tr><th>Name</th><th>Username</th><th>Current role</th><th>Change role</th></tr></thead>
-  <tbody><tr th:each="u : ${users}"><td th:text="${u['name']}"></td><td th:text="${u['username']}"></td><td th:text="${u['role']}"></td>
+  <form class="row g-2 mb-3" th:action="@{/admin/users}" method="get"><div class="col-auto"><input class="form-control" name="q" placeholder="Email or user ID" th:value="${query}"></div><div class="col-auto"><button class="btn btn-outline-primary">Search</button></div></form>
+  <div class="table-responsive"><table class="table table-striped align-middle"><thead><tr><th>Name</th><th>Username</th><th>Current role</th><th>Status</th><th>Change role</th><th>Account</th></tr></thead>
+  <tbody><tr th:each="u : ${users}"><td th:text="${u['name']}"></td><td th:text="${u['username']}"></td><td th:text="${u['role']}"></td><td th:text="${u['status']}"></td>
     <td><form th:action="@{/admin/users/{id}/role(id=${u['id']})}" method="post" class="d-flex gap-2">
       <select class="form-select form-select-sm" name="role"><option>CUSTOMER</option><option>FINANCE_OFFICER</option><option>COMPLIANCE_OFFICER</option><option>SYSTEM_ADMIN</option></select>
       <button class="btn btn-sm btn-outline-primary" th:disabled="${!canManageRoles}">Save</button>
-    </form></td></tr></tbody></table></div>
+    </form></td><td><form th:if="${canManageRoles and u['status'] == 'ACTIVE'}" th:action="@{/admin/users/{id}/lock(id=${u['id']})}" method="post"><button class="btn btn-sm btn-outline-danger">Lock demo account</button></form><form th:if="${canManageRoles and u['status'] == 'LOCKED'}" th:action="@{/admin/users/{id}/unlock(id=${u['id']})}" method="post"><button class="btn btn-sm btn-outline-primary">Unlock</button></form></td></tr></tbody></table></div>
 </section>
 </div>
 </body>

@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Payment and Policy Data')}"></head>
+<body>
+<div th:replace="~{layout :: shell('Payment and Policy Data', ~{::section})}">
+<section><div class="alert alert-info" th:if="${message}" th:text="${message}"></div><p>Payment and policy events shown for the current classroom demo account. Last sync: <strong th:text="${lastSync}">Not synced yet</strong></p><form th:action="@{/integration/sync}" method="post" class="mb-3"><button class="btn btn-primary">Sync demo data</button></form><div th:replace="~{layout :: transactionTable(${transactions})}"></div></section>
+</div>
+</body>
+</html>

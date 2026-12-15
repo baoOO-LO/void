@@ -85,5 +85,10 @@ class MvcViewsTest {
         mvc.perform(get("/compliance/audit-logs").session(adminSession))
                 .andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("ROLE_CHANGE")));
     }
+
+    @Test
+    void rootRedirectsToHome() throws Exception {
+        mvc.perform(get("/")).andExpect(redirectedUrl("/home"));
+    }
 }
 

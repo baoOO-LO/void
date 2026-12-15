@@ -3,7 +3,7 @@
 <head th:replace="~{layout :: head('Reconciliation Console')}"></head>
 <body>
 <div th:replace="~{layout :: shell('Reconciliation Console', ~{::section})}">
-<section class="card p-4"><p>Compares internal payout records with bank records. Demo data only.</p><form th:action="@{/reconciliation/runs}" method="post"><button class="btn btn-primary">Run reconciliation</button></form><p class="mt-3"><a th:href="@{/reconciliation/runs/301}">View latest demo run</a></p></section>
+<section><div class="alert alert-info" th:if="${message}" th:text="${message}"></div><p>Compares internal transaction records with bank records. Demo data only.</p><form th:action="@{/reconciliation/runs}" method="post" class="mb-3"><button class="btn btn-primary">Run one-click reconciliation</button></form><h2 class="h5">Unmatched and suspense items</h2><p th:if="${#lists.isEmpty(exceptions)}" class="text-muted">No exceptions.</p><div class="table-responsive"><table class="table table-striped"><thead><tr><th>Reference</th><th>System amount</th><th>Bank amount</th><th>Status</th><th>Reason</th></tr></thead><tbody><tr th:each="r : ${exceptions}"><td th:text="${r['reference']}"></td><td th:text="${r['system'] == null ? '—' : r['system']}"></td><td th:text="${r['bank']}"></td><td th:text="${r['status']}"></td><td th:text="${r['reason']}"></td></tr></tbody></table></div><p><a class="btn btn-outline-primary" th:href="@{/reconciliation/runs/301}">View latest run result</a></p></section>
 </div>
 </body>
 </html>

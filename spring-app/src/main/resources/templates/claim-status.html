@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Claim Status')}"></head>
+<body>
+<div th:replace="~{layout :: shell('Claim Status', ~{::section})}">
+<section><p>Claim and payout progress for the current demo customer.</p><p th:if="${#lists.isEmpty(payouts)}" class="text-muted">No claim records found.</p><div class="table-responsive"><table class="table table-striped"><thead><tr><th>Claim ID</th><th>Type</th><th>Amount</th><th>Status</th><th>Attempts</th></tr></thead><tbody><tr th:each="p : ${payouts}"><td th:text="${p['id']}"></td><td th:text="${p['type']}"></td><td th:text="${p['amount']}"></td><td th:text="${p['status']}"></td><td th:text="${p['attempts']}"></td></tr></tbody></table></div></section>
+</div>
+</body>
+</html>

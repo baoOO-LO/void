@@ -8,24 +8,55 @@
   <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
-<div th:fragment="shell(title, content)">
-  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-    <div class="container-fluid">
-      <a class="navbar-brand" th:href="@{/home}">Etiqa <span class="text-warning">eMoney</span></a>
-      <div class="navbar-nav flex-row flex-wrap gap-2">
-        <a class="nav-link" th:href="@{/home}">Home</a><a class="nav-link" th:href="@{/login}">Switch demo role</a><a class="nav-link" th:href="@{/login}">Switch demo role</a><a class="nav-link" th:href="@{/wallet}">Wallet</a>
-        <a class="nav-link" th:href="@{/payouts}">Payouts</a><a class="nav-link" th:href="@{/products}">Products</a>
-        <a class="nav-link" th:href="@{/notifications}">Notifications</a><a class="nav-link" th:href="@{/reconciliation}">Reconciliation</a>
-        <a class="nav-link" th:href="@{/compliance/reports}">Compliance</a><a class="nav-link" th:href="@{/admin/users}">Admin</a>
-        <a class="nav-link" th:href="@{/simulator}">Simulator</a><a class="nav-link" th:href="@{/terms}">Terms</a>
-      </div>
-    </div>
-  </nav>
-  <main class="container py-4">
-    <div class="alert alert-warning" th:if="${demoMode}">Class demo: role selection, review actions and audit trail run in memory. This is not production authentication or database persistence.</div>
-    <h1 class="mb-4" th:text="${title}">Page</h1>
-    <section th:replace="${content}"></section>
-  </main>
+<div th:fragment="shell(title, content)" class="shell">
+  <aside class="sidebar">
+    <a class="brand" th:href="@{/home}">Etiqa <span>eMoney</span></a>
+    <div class="who"><span>Current demo role</span><b th:text="${currentDemoRole != null ? currentDemoRole : 'Choose a role'}">Choose a role</b></div>
+    <nav aria-label="Main navigation">
+      <div class="group">MY WORKSPACE</div>
+      <a th:href="@{/home}">Home</a>
+      <th:block th:if="${currentDemoRole == 'CUSTOMER'}">
+        <div class="group">CUSTOMER</div>
+        <a th:href="@{/wallet}">eWallet</a>
+        <a th:href="@{/wallet/transactions}">Transactions</a>
+        <a th:href="@{/products}">Reinvest funds</a>
+        <a th:href="@{/reinvest/history}">Purchase history</a>
+        <a th:href="@{/notifications}">Notifications</a>
+        <a th:href="@{/claims}">Track claim status</a>
+        <a th:href="@{/payments/policies}">Payment and policy data</a>
+        <a th:href="@{/terms}">Terms and disclosures</a>
+      </th:block>
+      <th:block th:if="${currentDemoRole == 'FINANCE_OFFICER'}">
+        <div class="group">FINANCE OPERATIONS</div>
+        <a th:href="@{/payouts}">Payouts</a>
+        <a th:href="@{/reconciliation}">Reconciliation</a>
+        <a th:href="@{/compliance/reports}">Reinvestment review</a>
+      </th:block>
+      <th:block th:if="${currentDemoRole == 'COMPLIANCE_OFFICER'}">
+        <div class="group">COMPLIANCE</div>
+        <a th:href="@{/regulatory-reports}">Compliance reports</a>
+        <a th:href="@{/compliance/audit-logs}">Audit logs</a>
+      </th:block>
+      <th:block th:if="${currentDemoRole == 'SYSTEM_ADMIN'}">
+        <div class="group">ADMINISTRATION</div>
+        <a th:href="@{/admin/users}">Users and roles</a>
+        <a th:href="@{/simulator}">Gateway simulator</a>
+        <a th:href="@{/payments/policies}">Payment and policy data</a>
+      </th:block>
+    </nav>
+    <form th:action="@{/logout}" method="post"><button class="switch-role border-0">Log out</button></form>
+  </aside>
+  <div class="main-panel">
+    <main class="page-content">
+      <div class="banner" th:if="${demoMode}">Class demo: roles and workflow actions use sample data kept in memory.</div>
+      <header class="topbar"><h1 th:text="${title}">Page</h1><span class="who-name" th:if="${currentDemoUser}" th:text="${currentDemoUser}"></span></header>
+      <section th:replace="${content}"></section>
+    </main>
+  </div>
+  <dialog class="transaction-popup" id="transactionSuccessPopup" th:if="${transactionPopup != null}">
+    <div class="transaction-popup-content"><p class="text-muted mb-1">Transaction update</p><h2 class="h4">Payment successful</h2><p th:text="${transactionPopup}"></p><form method="dialog"><button class="btn btn-primary">OK</button></form></div>
+  </dialog>
+  <script th:if="${transactionPopup != null}">document.addEventListener('DOMContentLoaded', function () { document.getElementById('transactionSuccessPopup').showModal(); });</script>
 </div>
 <div th:fragment="transactionTable(rows)" class="table-responsive"><table class="table table-striped"><thead><tr><th>Time</th><th>Type</th><th>Source</th><th>Amount</th></tr></thead><tbody><tr th:each="t : ${rows}"><td th:text="${t['time']}"></td><td th:text="${t['type']}"></td><td th:text="${t['source']}"></td><td th:text="${t['amount']}"></td></tr></tbody></table></div>
 </body>

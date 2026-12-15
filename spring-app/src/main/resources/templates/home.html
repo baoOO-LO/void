@@ -8,12 +8,27 @@
     Demo role: <strong th:text="${currentDemoRole}">CUSTOMER</strong>
     <span th:text="' — ' + ${currentDemoUser}">— Aisyah Ali</span>
   </div>
-  <p>Choose a module below. Use “Switch demo role” in the navigation to act as another seeded user.</p>
-  <div class="row g-3">
-    <div class="col-md-6"><article class="card p-3 h-100"><h2 class="h5">Customer</h2><a th:href="@{/wallet}">Wallet</a><a th:href="@{/products}">Reinvest funds</a><a th:href="@{/notifications}">Notifications</a></article></div>
-    <div class="col-md-6"><article class="card p-3 h-100"><h2 class="h5">Finance Officer</h2><a th:href="@{/payouts}">Payouts</a><a th:href="@{/reconciliation}">Reconciliation</a><a th:href="@{/compliance/reports}">Review submitted orders</a></article></div>
-    <div class="col-md-6"><article class="card p-3 h-100"><h2 class="h5">Compliance Officer</h2><a th:href="@{/compliance/reports}">Reports and order review</a><a th:href="@{/compliance/audit-logs}">Audit logs</a></article></div>
-    <div class="col-md-6"><article class="card p-3 h-100"><h2 class="h5">System Administrator</h2><a th:href="@{/simulator}">Gateway simulator</a><a th:href="@{/admin/users}">Users and roles</a></article></div>
+  <p th:if="${currentDemoRole == 'CUSTOMER'}">Manage your wallet, insurance purchases and personal notifications.</p>
+  <p th:if="${currentDemoRole == 'FINANCE_OFFICER'}">Process approved payouts, review reinvestment requests and reconcile transactions.</p>
+  <p th:if="${currentDemoRole == 'COMPLIANCE_OFFICER'}">Review compliance reports and read the audit trail.</p>
+  <p th:if="${currentDemoRole == 'SYSTEM_ADMIN'}">Manage user roles and configure the payment gateway simulator.</p>
+  <section th:if="${currentDemoRole == 'CUSTOMER'}" class="customer-dashboard">
+    <div class="mb-4"><span class="text-muted">Available eMoney balance</span><div class="display-5 fw-semibold" th:text="${availableBalance}">RM 0.00</div></div>
+    <div class="mb-4"><h2 class="h5">Recent transactions</h2><div th:replace="~{layout :: transactionTable(${transactions})}"></div></div>
+    <div><h2 class="h5">Recent alerts</h2><div class="list-group list-group-flush"><article class="list-group-item px-0" th:each="n : ${notifications}"><small class="text-muted" th:text="${n['time']}"></small><p class="mb-0" th:text="${n['message']}"></p></article></div><p th:if="${#lists.isEmpty(notifications)}" class="text-muted">No alerts yet.</p></div>
+  </section>
+  <div class="row g-3" th:if="${currentDemoRole == 'FINANCE_OFFICER'}">
+    <div class="col-md-4"><article class="card p-3 h-100"><h2 class="h5">Payouts</h2><p>Process and retry payout transactions.</p><a class="btn btn-primary mt-auto" th:href="@{/payouts}">View payouts</a></article></div>
+    <div class="col-md-4"><article class="card p-3 h-100"><h2 class="h5">Reinvestment review</h2><p>Review submitted customer applications.</p><a class="btn btn-outline-primary mt-auto" th:href="@{/compliance/reports}">Review requests</a></article></div>
+    <div class="col-md-4"><article class="card p-3 h-100"><h2 class="h5">Reconciliation</h2><p>Match internal transactions with bank records.</p><a class="btn btn-outline-primary mt-auto" th:href="@{/reconciliation}">Open console</a></article></div>
+  </div>
+  <div class="row g-3" th:if="${currentDemoRole == 'COMPLIANCE_OFFICER'}">
+    <div class="col-md-6"><article class="card p-3 h-100"><h2 class="h5">Compliance reports</h2><p>Review exception summaries across modules.</p><a class="btn btn-primary mt-auto" th:href="@{/regulatory-reports}">View reports</a></article></div>
+    <div class="col-md-6"><article class="card p-3 h-100"><h2 class="h5">Audit logs</h2><p>Search read-only records of system actions.</p><a class="btn btn-outline-primary mt-auto" th:href="@{/compliance/audit-logs}">View audit logs</a></article></div>
+  </div>
+  <div class="row g-3" th:if="${currentDemoRole == 'SYSTEM_ADMIN'}">
+    <div class="col-md-6"><article class="card p-3 h-100"><h2 class="h5">User management</h2><p>Search demo users and manage their roles.</p><a class="btn btn-primary mt-auto" th:href="@{/admin/users}">Manage users</a></article></div>
+    <div class="col-md-6"><article class="card p-3 h-100"><h2 class="h5">Gateway simulator</h2><p>Choose the outcome used by payment demos.</p><a class="btn btn-outline-primary mt-auto" th:href="@{/simulator}">Configure simulator</a></article></div>
   </div>
 </section>
 </div>

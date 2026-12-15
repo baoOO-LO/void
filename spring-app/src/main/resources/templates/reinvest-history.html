@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Purchase History')}"></head>
+<body>
+<div th:replace="~{layout :: shell('Purchase History', ~{::section})}">
+<section><p>Your reinvestment requests and review outcomes.</p><div class="table-responsive"><table class="table table-striped"><thead><tr><th>Request</th><th>Product</th><th>Premium</th><th>Status</th><th>Submitted</th><th>Review note</th></tr></thead><tbody><tr th:each="o : ${orders}"><td th:text="${o['id']}"></td><td th:text="${o['product']}"></td><td th:text="${o['premium']}"></td><td th:text="${o['status']}"></td><td th:text="${o['submittedAt']}"></td><td th:text="${o['reason']}"></td></tr><tr th:if="${#lists.isEmpty(orders)}"><td colspan="6" class="text-muted">No purchase history yet.</td></tr></tbody></table></div><a class="btn btn-outline-primary" th:href="@{/products}">Browse products</a></section>
+</div>
+</body>
+</html>

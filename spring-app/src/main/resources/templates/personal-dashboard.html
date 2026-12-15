@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Personal Dashboard')}"></head>
+<body>
+<div th:replace="~{layout :: shell('Personal Dashboard', ~{::section})}">
+<section><div class="card p-4 mb-4"><span>Available eMoney</span><strong class="display-6" th:text="${availableBalance}">RM 0.00</strong><div class="mt-3"><a class="btn btn-primary" th:href="@{/wallet}">Open wallet</a></div></div><h2 class="h5">Recent transactions</h2><div th:replace="~{layout :: transactionTable(${transactions})}"></div><h2 class="h5 mt-4">Recent alerts</h2><div class="list-group"><article class="list-group-item" th:each="n : ${notifications}"><small th:text="${n['time']}"></small><p class="mb-0" th:text="${n['message']}"></p></article><p th:if="${#lists.isEmpty(notifications)}" class="text-muted">No alerts yet.</p></div></section>
+</div>
+</body>
+</html>

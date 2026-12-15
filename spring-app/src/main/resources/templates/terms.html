@@ -3,7 +3,7 @@
 <head th:replace="~{layout :: head('Terms and Disclosures')}"></head>
 <body>
 <div th:replace="~{layout :: shell('Terms and Disclosures', ~{::section})}">
-<section class="card p-4"><div class="alert alert-warning">Legal text and confirmed product terms have not been supplied.</div><p>This page is a view placeholder for the agreed <code>/terms</code> route.</p></section>
+<section class="card p-4"><p>Version <strong th:text="${termsVersion}">1.0</strong> · Effective <span th:text="${effectiveDate}">15 Dec 2026</span></p><div class="alert alert-warning">Demonstration disclosure: final legal wording must be supplied by the project owner before production use.</div><h2 class="h5">eMoney account</h2><p>Your displayed available balance reflects completed wallet activity and amounts reserved for pending withdrawals or purchase reviews.</p><h2 class="h5">Transaction processing</h2><p>Payment and withdrawal requests may be pending while the payment service confirms the result. A pending or unknown result is not presented as completed.</p><h2 class="h5">Notifications</h2><p>Transaction and product notifications follow the preference selected in the demo dashboard.</p></section>
 </div>
 </body>
 </html>

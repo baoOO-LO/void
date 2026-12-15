@@ -3,7 +3,7 @@
 <head th:replace="~{layout :: head('Audit Logs')}"></head>
 <body>
 <div th:replace="~{layout :: shell('Audit Logs', ~{::section})}">
-<section class="table-responsive"><table class="table table-striped"><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Target</th><th>Outcome</th></tr></thead><tbody><tr th:each="a : ${auditLogs}"><td th:text="${a['time']}"></td><td th:text="${a['user']}"></td><td th:text="${a['action']}"></td><td th:text="${a['target']}"></td><td th:text="${a['outcome']}"></td></tr></tbody></table></section>
+<section><form class="row g-2 mb-3" th:action="@{/compliance/audit-logs}" method="get"><div class="col"><input class="form-control" name="user" placeholder="User" th:value="${filterUser}"></div><div class="col"><input class="form-control" name="module" placeholder="M1–M8" th:value="${filterModule}"></div><div class="col"><input class="form-control" name="action" placeholder="Action" th:value="${filterAction}"></div><div class="col-auto"><button class="btn btn-primary">Filter</button></div></form><p th:if="${#lists.isEmpty(auditLogs)}" class="text-muted">No records found.</p><div class="table-responsive"><table class="table table-striped"><thead><tr><th>Time</th><th>User</th><th>Module</th><th>Action</th><th>Target</th><th>Outcome</th></tr></thead><tbody><tr th:each="a : ${auditLogs}"><td th:text="${a['time']}"></td><td th:text="${a['user']}"></td><td th:text="${a['module']}"></td><td th:text="${a['action']}"></td><td th:text="${a['target']}"></td><td th:text="${a['outcome']}"></td></tr></tbody></table></div></section>
 </div>
 </body>
 </html>

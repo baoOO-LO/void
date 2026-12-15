@@ -3,7 +3,14 @@
 <head th:replace="~{layout :: head('Notifications')}"></head>
 <body>
 <div th:replace="~{layout :: shell('Notifications', ~{::section})}">
-<section><p>Review outcomes add a new customer notification here. Messages are kept in memory for this classroom demo.</p><div class="list-group"><article class="list-group-item" th:each="n : ${notifications}"><small class="text-muted" th:text="${n['time']}"></small><p class="mb-0" th:text="${n['message']}"></p></article></div></section>
+<section><div class="alert alert-info" th:if="${message}" th:text="${message}"></div><p>Review outcomes and successful balance events appear here. Demo messages are kept in memory.</p><form class="mb-3" th:action="@{/notifications/preferences}" method="post">
+<input type="hidden" name="enabled" th:value="${!notificationsEnabled}">
+<button type="submit" class="btn btn-link p-0 text-decoration-none" th:attr="aria-label=${notificationsEnabled ? 'Turn push alerts off' : 'Turn push alerts on'}, title=${notificationsEnabled ? 'Turn push alerts off' : 'Turn push alerts on'}">
+<svg th:if="${notificationsEnabled}" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+<svg th:unless="${notificationsEnabled}" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-10.5-4"/><path d="M6 8c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/><path d="m3 3 18 18"/></svg>
+<span class="visually-hidden" th:text="${notificationsEnabled ? 'Push alerts on' : 'Push alerts muted'}"></span>
+</button>
+</form><div class="list-group"><article class="list-group-item" th:each="n : ${notifications}"><small class="text-muted" th:text="${n['time']}"></small><p class="mb-0" th:text="${n['message']}"></p></article></div></section>
 </div>
 </body>
 </html>

@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Submitted Materials')}"></head>
+<body>
+<div th:replace="~{layout :: shell('Submitted Materials', ~{::section})}">
+<section><div class="card p-4"><p>Request <strong th:text="${order == null ? 'Not found' : order['id']}"></strong> · <span th:text="${order == null ? '' : order['customer']}"></span></p><p class="text-muted">Sample attachments for the classroom demonstration; no real customer documents are stored.</p><ul><li th:each="file : ${materials}" th:text="${file}"></li></ul><a class="btn btn-outline-primary" th:href="@{/compliance/reports}">Back to review queue</a></div></section>
+</div>
+</body>
+</html>

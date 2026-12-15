@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Compliance Report')}"></head>
+<body>
+<div th:replace="~{layout :: shell('Compliance Report', ~{::section})}">
+<section><p>Demo report of payout and withdrawal exceptions.</p><form th:action="@{/regulatory-reports}" method="get" class="row g-2 mb-3"><div class="col-auto"><label for="startDate" class="form-label">Start date</label><input class="form-control" type="date" id="startDate" name="startDate" th:value="${startDate}" required></div><div class="col-auto"><label for="endDate" class="form-label">End date</label><input class="form-control" type="date" id="endDate" name="endDate" th:value="${endDate}" required></div><div class="col-auto align-self-end"><button class="btn btn-primary">Generate report</button></div></form><div class="alert alert-danger" th:if="${startDate != null and !validRange}">Choose a valid date range; end date must not be before start date.</div><p th:if="${validRange and #lists.isEmpty(reportRows)}" class="text-muted">No records found.</p><div class="table-responsive" th:if="${validRange and !#lists.isEmpty(reportRows)}"><table class="table table-striped"><thead><tr><th>Type</th><th>Reference</th><th>Amount (RM)</th><th>Status</th><th>Exception</th></tr></thead><tbody><tr th:each="r : ${reportRows}"><td th:text="${r['category']}"></td><td th:text="${r['reference']}"></td><td th:text="${r['amount']}"></td><td th:text="${r['status']}"></td><td th:text="${r['exception']}"></td></tr></tbody></table></div></section>
+</div>
+</body>
+</html>

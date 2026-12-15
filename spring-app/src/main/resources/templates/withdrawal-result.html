@@ -1,9 +1,29 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout :: head('Withdrawal Result')}"></head>
+<head th:replace="~{layout :: head('Withdrawal Confirmation')}"></head>
 <body>
-<div th:replace="~{layout :: shell('Withdrawal Result', ~{::section})}">
-<section class="card p-4"><p>Demo withdrawal W-<span th:text="${withdrawalId}">5001</span></p><span class="badge text-bg-warning">PENDING (placeholder)</span></section>
+<div th:replace="~{layout :: shell('Withdrawal Confirmation', ~{::section})}">
+<section class="card p-4" th:if="${withdrawal != null}">
+  <div th:if="${withdrawal['status'] == 'SUCCESS'}">
+    <span class="badge text-bg-success mb-3">SUCCESS</span>
+    <h2 class="h4">Withdrawal successful</h2>
+    <p>Your withdrawal request has been completed.</p>
+  </div>
+  <div th:if="${withdrawal['status'] == 'PENDING'}">
+    <span class="badge text-bg-warning mb-3">PENDING</span>
+    <h2 class="h4">Withdrawal is being confirmed</h2>
+    <p>The payment result is not confirmed yet. Check again later.</p>
+  </div>
+  <div th:if="${withdrawal['status'] == 'FAILED'}">
+    <span class="badge text-bg-danger mb-3">FAILED</span>
+    <h2 class="h4">Withdrawal failed</h2>
+    <p>The payment was not completed. Your available wallet balance was not reduced.</p>
+  </div>
+  <p>Reference: <strong>W-<span th:text="${withdrawalId}">5001</span></strong></p>
+  <p>Amount: <strong th:text="|RM ${#numbers.formatDecimal(withdrawal['amount'], 1, 2)}|">RM 0.00</strong></p>
+  <a class="btn btn-primary" th:href="@{/wallet}">Return to eWallet</a>
+</section>
+<section class="card p-4" th:if="${withdrawal == null}"><h2 class="h5">Withdrawal not found</h2><a class="btn btn-primary" th:href="@{/wallet}">Return to eWallet</a></section>
 </div>
 </body>
 </html>
