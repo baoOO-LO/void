@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Home')}"></head>
+<body>
+<div th:replace="~{layout :: shell('Home', ~{::section})}">
+<section>
+  <div class="alert alert-info" th:if="${currentDemoRole != null}">
+    Demo role: <strong th:text="${currentDemoRole}">CUSTOMER</strong>
+    <span th:text="' — ' + ${currentDemoUser}">— Aisyah Ali</span>
+  </div>
+  <p>Choose a module below. Use “Switch demo role” in the navigation to act as another seeded user.</p>
+  <div class="row g-3">
+    <div class="col-md-6"><article class="card p-3 h-100"><h2 class="h5">Customer</h2><a th:href="@{/wallet}">Wallet</a><a th:href="@{/products}">Reinvest funds</a><a th:href="@{/notifications}">Notifications</a></article></div>
+    <div class="col-md-6"><article class="card p-3 h-100"><h2 class="h5">Finance Officer</h2><a th:href="@{/payouts}">Payouts</a><a th:href="@{/reconciliation}">Reconciliation</a><a th:href="@{/compliance/reports}">Review submitted orders</a></article></div>
+    <div class="col-md-6"><article class="card p-3 h-100"><h2 class="h5">Compliance Officer</h2><a th:href="@{/compliance/reports}">Reports and order review</a><a th:href="@{/compliance/audit-logs}">Audit logs</a></article></div>
+    <div class="col-md-6"><article class="card p-3 h-100"><h2 class="h5">System Administrator</h2><a th:href="@{/simulator}">Gateway simulator</a><a th:href="@{/admin/users}">Users and roles</a></article></div>
+  </div>
+</section>
+</div>
+</body>
+</html>

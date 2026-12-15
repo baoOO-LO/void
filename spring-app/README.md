@@ -1,32 +1,25 @@
-# Etiqa eMoney Spring System
+# Etiqa eMoney Spring MVC Progress Demo
 
-This folder starts the final-system codebase using Spring Boot 4.2, Spring MVC, Thymeleaf, JDBC, and MySQL. The existing browser prototype remains at the repository root.
+This is the requirement-facing application. It uses Spring Boot with Spring MVC, Thymeleaf, Bootstrap CSS, JDBC, and the MySQL driver.
 
-## Environment
-
-- Java 21
-- Maven 3.9+
-- MySQL 8.0-compatible schema (MySQL 9.1 is installed locally)
-
-Configure the database with environment variables before running:
+## Run
 
 ```powershell
-$env:DB_URL = 'jdbc:mysql://localhost:3306/etiqa_emoney?serverTimezone=Asia/Kuala_Lumpur'
-$env:DB_USERNAME = 'your_user'
-$env:DB_PASSWORD = 'your_password'
-mvn spring-boot:run
+mvn -f spring-app/pom.xml spring-boot:run
 ```
 
-The application scaffold does not create or alter tables. `schema.sql` and database-owned entities must follow the agreed team schema and owner B's changes.
+Open `http://localhost:8080`.
 
-## Team contract status
+> **Classroom workflow:** pages are viewable without password login. The demo role is stored in the session and controls review/admin actions. Role changes, review decisions, notifications, and audit records use in-memory sample data and reset when the app restarts. This is not production authentication or database persistence.
 
-The team contract remains unchanged. This folder is the new Spring implementation; the Vite prototype stays at the repository root for the browser demonstration.
+## Implemented for this milestone
 
-The initial commit contains only the Spring Boot application scaffold. Business modules must use the contract's exact names, routes, roles, statuses, and signatures. The document lists open items for each owner; this scaffold does not invent those decisions. Owners B, C, and D own their modules, interfaces, and schema changes. The user assigned to owner A can fill A's modules only after A's open items are settled with the group.
+- Controller route groups and Thymeleaf pages for the agreed views across M1–M8.
+- Shared navigation and Bootstrap styling.
+- Session-based demo role switching across Customer, Finance Officer, Compliance Officer, and System Administrator.
+- Interactive reinvestment review: submit, approve or reject with a required rejection reason, update status, then show the customer notification and audit event.
+- Admin role changes and review actions appear in the in-memory audit trail.
 
-## Current state
+## Not implemented yet
 
-- Spring MVC, Thymeleaf, JDBC, validation, and the MySQL driver are configured.
-- No controller, business service, database schema, authentication, or role enforcement has been implemented yet.
-- The context test checks that the Spring application can boot; it does not verify business workflows or a live MySQL connection.
+The role selector is not password authentication, and demo role checks are not production authorization. Service/DAO classes, MySQL CRUD, gateway calls, wallet balance deduction, and persistent workflow state remain incomplete. Demo data is not production data. The team contract remains unchanged.

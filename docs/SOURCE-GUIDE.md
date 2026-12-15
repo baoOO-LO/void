@@ -1,17 +1,13 @@
 # Source learning guide
 
-- `index.html` points Vite to `src/main.js`.
-- `src/styles.css` contains the CSS moved from the supplied HTML source.
-- `seed()` in `src/main.js` defines demo users and starting business records. The `balances` object is keyed by customer ID.
-- `save()` writes the simulated app state to `sessionStorage`. The migration block upgrades an older single `balance` value to the new per-customer `balances` shape.
-- `src/domain.js` contains testable rules: withdrawal validation, gateway outcomes, status query results, duplicate active policies, and payout failure escalation.
-- `sendAttempt`, `disburse`, `retry`, and `checkStatus` implement the simulated payout lifecycle.
-- `completePayout()` is the one shared success path for a direct payment and a successful timeout status check. It updates the customer wallet, transaction, notification, bank record, and audit log together.
-- `newGatewayReference()` creates the demo payment reference used by payment and status-query success.
-- `withdraw` and `purchase` update the current customer's demo balance and transaction history.
-- `runRecon()` compares successful payment references and amounts with `bankRecords`.
-- `p...()` functions generate page markup; `render()` selects a page from the hash route and manages the Chart.js lifecycle.
-- Delegated click, submit, and change listeners connect buttons/forms to these functions.
-- `src/domain.test.js` tests rules without rendering the browser UI.
+- `spring-app/src/main/java/com/etiqa/emoney/EmoneyApplication.java` starts Spring Boot.
+- `.../security/LoginController.java` serves login/home/admin pages and switches the session demo role.
+- `.../demo/DemoWorkflowStore.java` holds temporary in-memory demo users, requests, notifications, and audit events.
+- `.../reinvestment/ReinvestmentController.java` serves product/reinvestment pages and submits a review request.
+- `.../compliance/ComplianceController.java` displays the review queue and records approval/rejection decisions.
+- `.../notification/NotificationController.java` displays messages created by review actions.
+- `spring-app/src/main/resources/templates/` contains Thymeleaf views. Look for `th:text`, `th:each`, `th:href`, and `th:action` to see how model data is rendered and forms are submitted.
+- `spring-app/src/main/resources/templates/layout.html` defines shared navigation and styling.
+- `spring-app/src/test/java/com/etiqa/emoney/MvcViewsTest.java` checks view rendering and dynamic classroom workflows with MockMvc.
 
-Roles and sessionStorage are for demonstration. They are not secure authorization or durable storage.
+Demo role switching and workflow state are for classroom presentation. They are not credential authentication, production authorization, or durable database storage.

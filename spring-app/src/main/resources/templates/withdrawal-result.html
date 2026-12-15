@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Withdrawal Result')}"></head>
+<body>
+<div th:replace="~{layout :: shell('Withdrawal Result', ~{::section})}">
+<section class="card p-4"><p>Demo withdrawal W-<span th:text="${withdrawalId}">5001</span></p><span class="badge text-bg-warning">PENDING (placeholder)</span></section>
+</div>
+</body>
+</html>

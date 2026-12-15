@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Payouts')}"></head>
+<body>
+<div th:replace="~{layout :: shell('Payouts', ~{::section})}">
+<section class="table-responsive"><table class="table table-striped"><thead><tr><th>Payout</th><th>Type</th><th>Beneficiary</th><th>Amount</th><th>Status</th><th>Details</th></tr></thead><tbody><tr th:each="p : ${payouts}"><td th:text="${p['id']}"></td><td th:text="${p['type']}"></td><td th:text="${p['beneficiary']}"></td><td th:text="${p['amount']}"></td><td th:text="${p['status']}"></td><td><a class="btn btn-sm btn-outline-primary" th:href="@{/payouts/{id}(id=${p['id']})}">View</a></td></tr></tbody></table></section>
+</div>
+</body>
+</html>

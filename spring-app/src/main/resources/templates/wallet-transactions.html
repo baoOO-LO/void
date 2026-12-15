@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Transaction History')}"></head>
+<body>
+<div th:replace="~{layout :: shell('Transaction History', ~{::section})}">
+<section><div th:replace="~{layout :: transactionTable(${transactions})}"></div><p class="text-muted">Contract paging size: 20 transactions per page.</p></section>
+</div>
+</body>
+</html>

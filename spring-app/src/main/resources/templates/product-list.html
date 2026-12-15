@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Reinvest Funds')}"></head>
+<body>
+<div th:replace="~{layout :: shell('Reinvest Funds', ~{::section})}">
+<section><p>Product terms and premiums are placeholders pending product-owner confirmation.</p><div class="row g-3"><div class="col-md-4" th:each="p : ${products}"><article class="card p-3 h-100"><h2 class="h5" th:text="${p['name']}"></h2><p th:text="${p['description']}"></p><p class="fw-bold" th:text="${p['premium']}"></p><a class="btn btn-primary mt-auto" th:href="@{/reinvest/new(productId=${p['id']})}">Choose product</a></article></div></div></section>
+</div>
+</body>
+</html>

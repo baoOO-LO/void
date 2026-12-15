@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Reinvestment Request')}"></head>
+<body>
+<div th:replace="~{layout :: shell('Reinvestment Request', ~{::section})}">
+<section class="card p-4" th:if="${order != null}">
+  <p>Request ID: <strong th:text="${order['id']}">701</strong></p><p>Product: <span th:text="${order['product']}">Product C</span></p><p>Premium: <span th:text="${order['premium']}">RM 45.00</span></p>
+  <p>Status: <span class="badge text-bg-warning" th:text="${order['status']}">PENDING_REVIEW</span></p>
+  <p th:if="${order['reason'] != ''}" class="text-danger" th:text="${order['reason']}"></p>
+  <p class="text-muted">A reviewer decision updates this page, the audit log, and the customer's notifications.</p>
+  <div class="d-flex gap-2"><a class="btn btn-outline-primary" th:href="@{/compliance/reports}">Open review queue</a><a class="btn btn-outline-secondary" th:href="@{/notifications}">View notifications</a></div>
+</section>
+<section class="alert alert-warning" th:if="${order == null}">No demo request found for this ID.</section>
+</div>
+</body>
+</html>

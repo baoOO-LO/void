@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Confirm Reinvestment')}"></head>
+<body>
+<div th:replace="~{layout :: shell('Confirm Reinvestment', ~{::section})}">
+<section class="card p-4 form-card"><p>Selected product ID: <span th:text="${productId}">1</span></p><p>Demo balance: RM 1,250.00. Purchase processing is not connected yet.</p><form th:action="@{/reinvest}" method="post"><input type="hidden" name="productId" th:value="${productId}"><button class="btn btn-primary">Confirm demo purchase</button></form></section>
+</div>
+</body>
+</html>

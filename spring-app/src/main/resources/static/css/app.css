@@ -1,0 +1,6 @@
+body { background: #f2f4f3; color: #14201f; }
+.navbar-brand { font-weight: 700; }
+.navbar-nav .nav-link { white-space: nowrap; }
+.card { border-color: #d3dbd8; border-radius: .75rem; }
+.form-card { max-width: 42rem; }
+h1 { color: #14201f; font-weight: 700; }

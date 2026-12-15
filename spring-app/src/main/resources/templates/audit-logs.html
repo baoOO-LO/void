@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Audit Logs')}"></head>
+<body>
+<div th:replace="~{layout :: shell('Audit Logs', ~{::section})}">
+<section class="table-responsive"><table class="table table-striped"><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Target</th><th>Outcome</th></tr></thead><tbody><tr th:each="a : ${auditLogs}"><td th:text="${a['time']}"></td><td th:text="${a['user']}"></td><td th:text="${a['action']}"></td><td th:text="${a['target']}"></td><td th:text="${a['outcome']}"></td></tr></tbody></table></section>
+</div>
+</body>
+</html>

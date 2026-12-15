@@ -1,14 +1,14 @@
 # Front-end / back-end handoff
 
-The Vite prototype keeps its demo state in `sessionStorage`; it does not call a server. `src/backend-contract.js` is the single front-end reference to the agreed Spring MVC routes and Thymeleaf view names from `TEAM_CONTRACT.docx` v1.1. The `data-mvc-*` attributes are handoff metadata only and do not submit requests yet.
+The assignment-facing `spring-app/` uses Spring MVC controllers and Thymeleaf views. A classroom-only in-memory workflow demonstrates role switching, reinvestment review, notifications, and audit events. The current workflow is not backed by MySQL and does not implement real password authentication or gateway integration.
 
 ## Why there is no `/api/*` JSON client
 
-The team contract defines Spring MVC routes that return Thymeleaf views or redirects. It does not define JSON endpoints. This prototype therefore does not invent a REST API. When the back end is integrated, replace the local demo actions with form posts to the exact MVC paths and render the agreed Thymeleaf views.
+The team contract defines Spring MVC routes that return Thymeleaf views or redirects. It does not define JSON endpoints. The application therefore does not invent a REST API. Controllers submit form actions to the agreed MVC routes and render the agreed views.
 
 ## Route handoff
 
-| Prototype action/page | Contract method and path | Contract view / result |
+| Page/action | Contract method and path | Contract view / result |
 | --- | --- | --- |
 | Sign in | GET/POST `/login` | `login` / redirect `/home` |
 | Register | GET/POST `/register` | `register` / redirect `/login` |
@@ -26,18 +26,11 @@ The team contract defines Spring MVC routes that return Thymeleaf views or redir
 ## Request fields and server rules
 
 - Withdrawal form fields are exactly `bankAccountId` and `amount`.
-- Registration fields remain an owner D open item. Do not treat the prototype's current form field names as the agreed Java form contract.
+- Registration fields remain an owner D open item. Do not infer their contract from a demo form.
 - Payout methods take the ID from the URL; there is no `SendPayoutForm`.
-- `PaymentService.send` is invoked by `PayoutService`, not directly by the browser or controller. The browser uses the payout disburse/retry routes only.
-- The logged-in user is resolved from session key `CURRENT_USER_ID`; role checks are enforced by `LoginInterceptor` and services.
+- `PaymentService.send` is invoked by `PayoutService`, not directly by the browser or controller.
+- The agreed logged-in user is resolved from session key `CURRENT_USER_ID`; final role checks belong in the contract's interceptor and services.
 - No full bank account number is sent to the gateway. The gateway receives `BankAccountRef` with an internal ID.
-- Open owner decisions in contract section 12 remain open. This front end does not assign their missing values.
+- Open owner decisions in contract section 12 remain open and must be resolved by the group.
 
-## Prototype gaps corrected against the contract
-
-- A timed-out status query stays `UNKNOWN`, and its payout stays `PENDING`; after three unknown queries the demo stops offering another query and does not allow resend.
-- The prototype counts query attempts but does not enforce the contract's 10-second wait between them; that timing belongs in the real gateway integration.
-- The daily withdrawal calculation includes both `PENDING` and `SUCCESS` withdrawals.
-- Reconciliation now has a distinct result page at the agreed `/reconciliation/runs/{runId}` route shape.
-
-The prototype still simulates authentication, persistence, gateway calls, withdrawals, and reconciliation. The `data-mvc-path`, `data-mvc-action`, and `data-mvc-method` attributes are not security controls and do not replace server-side authorization.
+The classroom role switch and compliance review are in-memory demonstrations. They do not replace the contract's eventual authentication, authorization, service, or persistence implementation.

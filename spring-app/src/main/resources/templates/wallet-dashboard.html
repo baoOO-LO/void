@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('eMoney Balance')}"></head>
+<body>
+<div th:replace="~{layout :: shell('eMoney Balance', ~{::section})}">
+<section><div class="card p-4 mb-4"><span>Available balance</span><strong class="display-6" th:text="${availableBalance}">RM 1,250.00</strong><div class="mt-3 d-flex gap-2"><a class="btn btn-primary" th:href="@{/wallet/withdrawals/new}">Withdraw</a><a class="btn btn-outline-primary" th:href="@{/products}">Reinvest funds</a></div></div><h2 class="h4">Recent transactions</h2><div th:replace="~{layout :: transactionTable(${transactions})}"></div></section>
+</div>
+</body>
+</html>

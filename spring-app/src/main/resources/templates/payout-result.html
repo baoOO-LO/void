@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Payout Result')}"></head>
+<body>
+<div th:replace="~{layout :: shell('Payout Result', ~{::section})}">
+<section><div class="card p-4 mb-3"><p>Payout ID: <span th:text="${payoutId}">1001</span></p><span class="badge text-bg-warning">PENDING</span><div class="mt-3 d-flex gap-2"><form th:action="@{/payouts/1001/disburse}" method="post"><button class="btn btn-primary">Disburse demo</button></form><form th:action="@{/payouts/1001/retry}" method="post"><button class="btn btn-outline-primary">Retry demo</button></form></div></div><h2 class="h4">Attempts</h2><div class="table-responsive"><table class="table"><thead><tr><th>#</th><th>Result</th><th>Reference</th><th>Reason</th></tr></thead><tbody><tr th:each="a : ${attempts}"><td th:text="${a['number']}"></td><td th:text="${a['result']}"></td><td th:text="${a['reference']}"></td><td th:text="${a['reason']}"></td></tr></tbody></table></div></section>
+</div>
+</body>
+</html>

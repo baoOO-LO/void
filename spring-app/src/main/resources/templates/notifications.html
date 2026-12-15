@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Notifications')}"></head>
+<body>
+<div th:replace="~{layout :: shell('Notifications', ~{::section})}">
+<section><p>Review outcomes add a new customer notification here. Messages are kept in memory for this classroom demo.</p><div class="list-group"><article class="list-group-item" th:each="n : ${notifications}"><small class="text-muted" th:text="${n['time']}"></small><p class="mb-0" th:text="${n['message']}"></p></article></div></section>
+</div>
+</body>
+</html>

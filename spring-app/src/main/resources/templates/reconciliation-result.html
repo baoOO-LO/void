@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Reconciliation Result')}"></head>
+<body>
+<div th:replace="~{layout :: shell('Reconciliation Result', ~{::section})}">
+<section><p>Run ID: <span th:text="${runId}">301</span></p><div class="table-responsive"><table class="table table-striped"><thead><tr><th>Reference</th><th>System</th><th>Bank</th><th>Status</th><th>Reason</th></tr></thead><tbody><tr th:each="r : ${reconciliationRows}"><td th:text="${r['reference']}"></td><td th:text="${r['system']}"></td><td th:text="${r['bank']}"></td><td th:text="${r['status']}"></td><td th:text="${r['reason']}"></td></tr></tbody></table></div></section>
+</div>
+</body>
+</html>

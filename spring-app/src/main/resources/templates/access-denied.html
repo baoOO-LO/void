@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Access Denied')}"></head>
+<body>
+<div th:replace="~{layout :: shell('Access Denied', ~{::section})}">
+<section class="alert alert-danger"><p>Your role does not allow this page.</p><p>HTTP 403</p><a th:href="@{/home}">Back to home</a></section>
+</div>
+</body>
+</html>

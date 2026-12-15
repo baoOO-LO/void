@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Users and Roles')}"></head>
+<body>
+<div th:replace="~{layout :: shell('Users and Roles', ~{::section})}">
+<section>
+  <div class="alert alert-info" th:if="${message}" th:text="${message}"></div>
+  <p>Switch to System Administrator to change a seeded user's demo role.</p>
+  <div class="table-responsive"><table class="table table-striped align-middle"><thead><tr><th>Name</th><th>Username</th><th>Current role</th><th>Change role</th></tr></thead>
+  <tbody><tr th:each="u : ${users}"><td th:text="${u['name']}"></td><td th:text="${u['username']}"></td><td th:text="${u['role']}"></td>
+    <td><form th:action="@{/admin/users/{id}/role(id=${u['id']})}" method="post" class="d-flex gap-2">
+      <select class="form-select form-select-sm" name="role"><option>CUSTOMER</option><option>FINANCE_OFFICER</option><option>COMPLIANCE_OFFICER</option><option>SYSTEM_ADMIN</option></select>
+      <button class="btn btn-sm btn-outline-primary" th:disabled="${!canManageRoles}">Save</button>
+    </form></td></tr></tbody></table></div>
+</section>
+</div>
+</body>
+</html>

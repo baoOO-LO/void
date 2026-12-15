@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Choose Demo Role')}"></head>
+<body>
+<div th:replace="~{layout :: shell('Choose Demo Role', ~{::section})}">
+<section class="card p-4 form-card">
+  <p>This classroom demo switches between seeded roles. It does not validate passwords.</p>
+  <form th:action="@{/login}" method="post">
+    <label class="form-label" for="role">Continue as</label>
+    <select class="form-select mb-3" id="role" name="role">
+      <option th:each="u : ${demoUsers}" th:value="${u['role']}" th:text="|${u['name']} — ${u['role']}|"></option>
+    </select>
+    <button class="btn btn-primary">Open selected role</button>
+  </form>
+  <a class="btn btn-link px-0 mt-2" th:href="@{/register}">Registration placeholder</a>
+</section>
+</div>
+</body>
+</html>

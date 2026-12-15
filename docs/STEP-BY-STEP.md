@@ -1,76 +1,29 @@
-# 开发步骤与汇报提纲
+# Development steps and presentation notes
 
-## 第 1 步：检查环境与目录
+## 1. Align the application with the course stack
 
-- **做了什么：**检查 `F:\Etiqa-eMoney`，确认原目录为空；确认 Node.js v24.22.3。系统找不到 npm，但运行环境提供 pnpm v11.25.0。
-- **作用：**避免覆盖旧项目；找出可用工具链。
-- **知识点：**Node.js 提供 JavaScript 工具运行环境；npm/pnpm 是依赖管理器，不是业务后端。
-- **汇报说法：**“我先盘点目标目录和工具，确认项目从空目录开始。电脑没有 npm 命令，所以用环境提供的 pnpm 管理依赖。”
+- **What changed:** made Spring MVC and Thymeleaf the single project front end; removed the Vite/JavaScript entry, scripts, dependencies, and source files.
+- **Purpose:** keep the submitted application aligned with the required MVC/template stack.
+- **Presentation:** “The application uses Spring MVC controllers and Thymeleaf templates; the previous JavaScript prototype has been removed.”
 
-## 第 2 步：建立工程与依赖
+## 2. Add module controllers and views
 
-- **做了什么：**建立 `package.json`，配置 `dev/build/preview/test`；安装 Vite、Chart.js、Vitest、jsdom，生成 `pnpm-lock.yaml`。
-- **作用：**让项目有一致的开发、测试和构建入口，也锁定依赖版本。
-- **知识点：**`package.json` 描述项目脚本和依赖；lockfile 固定依赖解析结果；Vite 是构建工具。
-- **汇报说法：**“我把单 HTML 文件放进 Vite 工程，用 package manifest 管依赖，用 lockfile 保证安装版本可复现。”
+- **What changed:** added controller route groups and Thymeleaf pages for the agreed modules, with shared navigation and Bootstrap styling.
+- **Purpose:** let the instructor navigate the module pages through server-rendered views.
+- **Presentation:** “Each controller maps a URL to a Thymeleaf view. Shared layout keeps the pages consistent.”
 
-## 第 3 步：迁移原型
+## 3. Make role and compliance workflows demonstrable
 
-- **做了什么：**把原型内联 CSS 移到 `src/styles.css`，原生 JS 移到 `src/main.js`，用 `index.html` 作为入口；保留 hash 路由和四种演示角色。
-- **作用：**把页面入口、样式和应用逻辑分开，方便查找和维护，保持原 UI 和已有流程。
-- **知识点：**ES modules、CSS import、客户端 hash 路由。
-- **汇报说法：**“我保留原交互，把内联代码拆成入口、样式、应用模块，避免改变原型的使用方式。”
+- **What changed:** added session-based demo role switching, reinvestment request submission, officer approve/reject actions, required rejection reasons, notifications, and audit events. Admin role changes also appear in the audit trail.
+- **Purpose:** demonstrate more than static screens: actions change request status and related records.
+- **Presentation:** “A customer submits an order; an officer reviews it; the customer sees the outcome, and compliance can inspect the audit trail.”
 
-## 第 4 步：修正业务规则
+## 4. Verify the Spring application
 
-- **做了什么：**余额按客户 ID 分开；提现与保单购买操作当前客户的钱包；第三次失败立即标记 Escalated；UNKNOWN 查到成功时记入模拟银行流水，供对账匹配；重复保单检查按当前客户执行。
-- **作用：**避免客户之间余额串用、失败状态落后一轮，以及付款成功却无法与银行流水对账。
-- **知识点：**状态转换、客户数据归属、模拟支付对账。
-- **汇报说法：**“我根据静态复核发现的三个风险修正了钱包归属和付款状态，并让状态查询成功的付款也进入模拟对账流水。”
+- **Command:** `mvn -f spring-app/pom.xml test`
+- **Result:** 4 tests passed, covering application context, view routes, review/notification/audit updates, and admin role changes.
+- **Limit:** state is in memory. Real authentication, service/DAO integration, MySQL persistence, gateway calls, and wallet deduction are not implemented.
 
-## 第 5 步：添加财务图表
+## Run in VS Code
 
-- **做了什么：**财务首页用 Chart.js 按 Pending、Failed、Paid、Escalated 汇总模拟金额；路由重新绘制时销毁旧图表再创建。
-- **作用：**把现有模拟 payout 数据变成便于汇报查看的摘要，并避免页面切换残留图表实例。
-- **知识点：**从业务状态聚合数据、canvas 图表、组件生命周期清理。
-- **汇报说法：**“图表读取当前模拟 payout，不是手工写死的结果；页面切换时会释放旧图表实例。”
-
-## 第 6 步：封装规则与会话存储
-
-- **做了什么：**将提现校验、网关结果、状态查询、重复购买、失败升级拆到 `src/domain.js`；继续使用 sessionStorage，并兼容旧版单余额状态迁移到客户余额表。
-- **作用：**核心规则可单独测试；演示数据仍只保存在浏览器标签页会话里。
-- **知识点：**纯函数、职责拆分、浏览器会话存储和数据迁移。
-- **汇报说法：**“纯业务规则和页面交互分开，所以可以对规则做自动测试；sessionStorage 仍然只是演示用存储。”
-
-## 第 7 步：自动测试
-
-- **做了什么：**8 项 Vitest 测试覆盖正常提现、最低额、负数、余额不足、每日限额、未验证银行、支付成功/失败/超时、状态查询、重复购买和第三次失败升级。
-- **作用：**让关键业务边界能快速重复检查。
-- **知识点：**单元测试针对输入/输出规则；它不等于完整浏览器或真实银行测试。
-- **汇报说法：**“当前 8 项纯规则测试全部通过，但它们不替代真实后端或所有页面的集成测试。”
-
-## 第 8 步：构建与浏览器检查
-
-- **做了什么：**`pnpm test` 通过；`pnpm build` 生成 `dist`；在 Edge 同一标签页验证顾客 RM 5 拒绝、RM 100 成功，财务 P-1001 付款和对账，合规报告与管理员用户页面，以及财务图表。
-- **作用：**确认项目可启动、可构建，并实际检查主要角色演示路径。
-- **知识点：**生产构建、逐角色验收、共享 sessionStorage。
-- **汇报说法：**“我既跑了自动化测试和生产构建，也在浏览器按演示路径验证主要页面。”
-
-## 第 9 步：交付文档
-
-- **做了什么：**提供 README、架构图、测试报告、汇报稿、源代码指南和本步骤说明。
-- **作用：**说明启动方式、设计结构、验证证据、限制和汇报顺序。
-- **汇报说法：**“文档既说明如何运行，也列清楚已验证内容和原型边界。”
-
-## 已知边界
-
-余额、提款、网关响应和银行记录都是模拟；没有真实认证、服务端授权、后端 API、数据库或真实付款。浏览器验收没有覆盖所有表单和所有权限分支；正式评分标准与 SRS 也未提供。
-
-## 补充：可读性整理
-
-- **做了什么：**把“付款成功”和“超时查询后确认成功”的共同行为收进 `completePayout()`；把随机网关编号收进 `newGatewayReference()`；把长串提现提示判断换成消息映射表；把状态查询拆成清楚的成功/失败步骤，并移除重复的图表销毁代码。
-- **作用：**同一业务只维护一份入账流程，减少未来修一处却漏另一处的机会；分支更容易顺着读。
-- **知识点：**提取重复逻辑、单一职责、用映射表替代嵌套条件。
-- **行为：**保留界面和正常业务结果；成功付款的交易明确记到收款客户的钱包和交易记录。
-- **验证：**8 项 Vitest 规则测试通过，Vite 生产构建成功。此前的主要浏览器演示也已通过。
-- **汇报说法：**“我把重复的付款成功处理合并到一个函数，并把提现错误信息整理成映射，减少重复代码，让业务流程更容易检查。”
+Open the project folder, then run the Maven command above in the integrated terminal to start the demo. `pnpm install` is no longer needed because the Vite/JavaScript project has been removed.

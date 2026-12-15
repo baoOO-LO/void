@@ -1,13 +1,20 @@
-# Simple English presentation (中文提示)
+# Spring MVC presentation guide
 
-1. “This is an eMoney front-end prototype. It demonstrates customer and operations workflows.”（这是前端原型，演示客户和运营流程。）
-2. “I moved the original page into a Vite project and separated the HTML entry, styles, and application code.”（说明工程结构变化。）
-3. “Node.js runs the development tools. pnpm manages packages in this environment. We do not have a backend.”（说明 Node.js 和包管理工具用途，不把它说成后端。）
-4. “I fixed customer wallet separation, escalation after the third failed payout, and bank records after a successful status check.”（讲三项业务修复。）
-5. “The finance dashboard uses Chart.js to summarize simulated payout amounts by status.”（讲图表。）
-6. “Eight business rule tests passed, and the production build completed. I also checked customer withdrawal, finance payout and reconciliation, compliance reports, and the admin page in the browser.”（讲真实验证结果。）
-7. “All payment responses, balances, and bank records are simulated in this browser prototype. It is not connected to a real bank or database.”（说明限制。）
+## Short English introduction
+
+“This is an Etiqa eMoney Spring MVC application. Spring controllers handle the routes, and Thymeleaf renders the pages. The demo includes a session role selector and an in-memory reinvestment review workflow.”
+
+“A customer submits a request. A Finance Officer or Compliance Officer approves it or rejects it with a reason. The request status changes, a customer notification is created, and the review is recorded in the audit log.”
+
+“The current data is simulated in memory. We have not connected credential authentication, MySQL, or real payment services yet.”
 
 ## Demo order
 
-Open one browser tab and keep the tab open so session state is shared. Start as Customer, show the RM 5 rejection and a valid withdrawal. Log out, choose Finance Officer, disburse P-1001, then run reconciliation. Log out and open Compliance Officer reports and System Administrator user management. Use Reset demo data between repeated rehearsals if you want to restore the seed state.
+1. Choose **Customer** through **Switch demo role**.
+2. Open **Products**, select a product, and submit the reinvestment request. Show `PENDING_REVIEW`.
+3. Switch to **Compliance Officer** or **Finance Officer**. Open **Compliance** and approve a pending request, then reject another with a reason.
+4. Return to the customer role. Show updated request statuses and the notifications.
+5. Open **Audit Logs** to show who selected a demo role and who made each review decision.
+6. Switch to **System Administrator**, change a seeded user's demo role, and show the role-change audit event.
+
+Role changes and workflow records reset when the application restarts. Do not describe the demo role selector as real password login.
