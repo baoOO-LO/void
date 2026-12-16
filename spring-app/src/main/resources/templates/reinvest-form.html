@@ -3,7 +3,7 @@
 <head th:replace="~{layout :: head('Confirm Reinvestment')}"></head>
 <body>
 <div th:replace="~{layout :: shell('Confirm Reinvestment', ~{::section})}">
-<section class="card p-4 form-card"><div class="alert alert-info" th:if="${message}" th:text="${message}"></div><p>Selected product ID: <span th:text="${productId}">1</span></p><p>Available balance: <strong th:text="${availableBalance}">RM 1,250.00</strong>. No money is deducted when you submit. The wallet is charged only after Finance Officer approval.</p><form th:action="@{/reinvest}" method="post"><input type="hidden" name="productId" th:value="${productId}"><button class="btn btn-primary">Confirm purchase</button></form><a class="btn btn-link" th:href="@{/reinvest/history}">View purchase history</a></section>
+<section class="card p-4 form-card"><div class="alert alert-info" th:if="${message}" th:text="${message}"></div><p>Selected product ID: <span th:text="${productId}">1</span></p><p>Available balance: <strong th:text="${availableBalance}">RM 1,250.00</strong>. No money is deducted when you submit. The wallet is charged only after Finance Officer approval.</p><form th:action="@{/reinvest}" method="post"><input type="hidden" name="productId" th:value="${productId}"><button class="btn btn-primary">Confirm purchase</button></form></section>
 </div>
 </body>
 </html>
