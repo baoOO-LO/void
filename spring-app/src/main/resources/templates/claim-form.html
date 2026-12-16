@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Submit Claim')}"></head>
+<body>
+<div th:replace="~{layout :: shell('Submit Claim', ~{::section})}">
+<section>
+  <div class="alert alert-info" th:if="${message}" th:text="${message}"></div>
+  <p>Choose an approved policy for this demo claim.</p>
+  <p th:if="${#lists.isEmpty(policies)}" class="text-muted">No approved policies. Complete a reinvestment review first.</p>
+  <form th:if="${!#lists.isEmpty(policies)}" th:action="@{/claims}" method="post" class="card p-4 form-card">
+    <label class="form-label" for="policyId">Policy</label>
+    <select class="form-select mb-3" id="policyId" name="policyId" required><option th:each="p : ${policies}" th:value="${p['id']}" th:text="|Policy ${p['id']} · ${p['product']}|"></option></select>
+    <label class="form-label" for="incidentDate">Incident date</label><input class="form-control mb-3" type="date" id="incidentDate" name="incidentDate" required>
+    <label class="form-label" for="reason">Claim reason</label><textarea class="form-control mb-3" id="reason" name="reason" required></textarea>
+    <label class="form-label" for="amount">Claim amount (RM)</label><input class="form-control mb-3" type="number" min="0.01" step="0.01" id="amount" name="amount" required>
+    <button class="btn btn-primary">Submit Claim</button>
+  </form>
+  <a class="btn btn-outline-primary mt-3" th:href="@{/claims}">Back to Claim Status</a>
+</section>
+</div>
+</body>
+</html>

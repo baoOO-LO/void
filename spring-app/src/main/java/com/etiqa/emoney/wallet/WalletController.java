@@ -1,6 +1,5 @@
 package com.etiqa.emoney.wallet;
 
-import com.etiqa.emoney.demo.DemoViewData;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,10 +12,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 // M2 eWallet view routes; balance and transaction values are placeholders.
 public class WalletController {
-    private final DemoViewData data;
     private final com.etiqa.emoney.demo.DemoWorkflowStore store;
 
-    public WalletController(DemoViewData data, com.etiqa.emoney.demo.DemoWorkflowStore store) { this.data = data; this.store=store; }
+    public WalletController(com.etiqa.emoney.demo.DemoWorkflowStore store) { this.store=store; }
 
     @GetMapping("/wallet") public String dashboard(Model model) {
         model.addAttribute("availableBalance", String.format(java.util.Locale.ROOT,"RM %.2f",store.balance()));
@@ -31,7 +29,7 @@ public class WalletController {
     @PostMapping("/wallet/withdrawals") public String requestWithdrawal(@RequestParam double amount, @RequestParam String bankAccountId, HttpSession session, RedirectAttributes flash) {
         if (!"CUSTOMER".equals(session.getAttribute("DEMO_ROLE"))) { flash.addFlashAttribute("message","Customer role required."); return "redirect:/wallet/withdrawals/new"; }
         Long id=store.withdraw(amount,bankAccountId,String.valueOf(session.getAttribute("DEMO_USER_NAME")));
-        if(id==null){ flash.addFlashAttribute("message","Withdrawal failed validation: check available balance, RM10 minimum and RM5,000 daily limit."); return "redirect:/wallet/withdrawals/new"; }
+        if(id==null){ flash.addFlashAttribute("message","Enter a valid bank account and an amount within your available balance."); return "redirect:/wallet/withdrawals/new"; }
         return "redirect:/wallet/withdrawals/"+id;
     }
     @GetMapping("/wallet/withdrawals/{id}") public String withdrawalResult(@PathVariable Long id, Model model) {

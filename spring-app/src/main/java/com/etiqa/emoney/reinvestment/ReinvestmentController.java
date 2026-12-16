@@ -46,7 +46,7 @@ public class ReinvestmentController {
         if (!"CUSTOMER".equals(session.getAttribute("DEMO_ROLE"))) return "redirect:/login";
         long orderId = store.submitOrder(String.valueOf(session.getAttribute("DEMO_USER_NAME")),
                 productId, data.products());
-        if(orderId<0){ flash.addFlashAttribute("message",orderId==-1?"Insufficient available eMoney balance.":"You already have an active policy for this product."); return "redirect:/reinvest/new?productId="+productId; }
+        if(orderId<0){ flash.addFlashAttribute("message",orderId==-1?"Insufficient available eMoney balance.":"Select a valid product."); return "redirect:/reinvest/new?productId="+productId; }
         return "redirect:/reinvest/" + orderId;
     }
     @GetMapping("/reinvest/{policyId}") public String confirmation(@PathVariable Long policyId, Model model) {

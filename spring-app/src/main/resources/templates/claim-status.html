@@ -3,7 +3,20 @@
 <head th:replace="~{layout :: head('Claim Status')}"></head>
 <body>
 <div th:replace="~{layout :: shell('Claim Status', ~{::section})}">
-<section><p>Claim and payout progress for the current demo customer.</p><p th:if="${#lists.isEmpty(payouts)}" class="text-muted">No claim records found.</p><div class="table-responsive"><table class="table table-striped"><thead><tr><th>Claim ID</th><th>Type</th><th>Amount</th><th>Status</th><th>Attempts</th></tr></thead><tbody><tr th:each="p : ${payouts}"><td th:text="${p['id']}"></td><td th:text="${p['type']}"></td><td th:text="${p['amount']}"></td><td th:text="${p['status']}"></td><td th:text="${p['attempts']}"></td></tr></tbody></table></div></section>
+<section>
+  <div class="alert alert-info" th:if="${message}" th:text="${message}"></div>
+  <p>Submit a claim for an approved policy and follow its review and payment status.</p>
+  <a class="btn btn-primary mb-3" th:href="@{/claims/new}">Submit Claim</a>
+  <p th:if="${#lists.isEmpty(claims)}" class="text-muted">No submitted claims yet.</p>
+  <div class="table-responsive"><table class="table table-striped">
+    <thead><tr><th>Claim ID</th><th>Policy</th><th>Amount</th><th>Review status</th><th>Payment status</th><th>Reason</th></tr></thead>
+    <tbody><tr th:each="c : ${claims}"><td th:text="${c['id']}"></td><td th:text="${c['policyId']}"></td><td th:text="${c['amount']}"></td><td th:text="${c['status']}"></td><td th:text="${c['payoutStatus']}"></td><td th:text="${c['reviewReason'] ?: c['reason']}"></td></tr></tbody>
+  </table></div>
+  <h2 class="h5 mt-4">Payment records</h2>
+  <div class="table-responsive"><table class="table table-striped"><thead><tr><th>Payout ID</th><th>Type</th><th>Amount</th><th>Status</th></tr></thead>
+    <tbody><tr th:each="p : ${payouts}"><td th:text="${p['id']}"></td><td th:text="${p['type']}"></td><td th:text="${p['amount']}"></td><td th:text="${p['status']}"></td></tr></tbody>
+  </table></div>
+</section>
 </div>
 </body>
 </html>

@@ -1,6 +1,5 @@
 package com.etiqa.emoney.security;
 
-import com.etiqa.emoney.demo.DemoViewData;
 import com.etiqa.emoney.demo.DemoWorkflowStore;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
@@ -16,11 +15,9 @@ import java.util.Map;
 @Controller
 // Classroom role switching only; replace this with the agreed real M5 login/session rules.
 public class LoginController {
-    private final DemoViewData data;
     private final DemoWorkflowStore store;
 
-    public LoginController(DemoViewData data, DemoWorkflowStore store) {
-        this.data = data;
+    public LoginController(DemoWorkflowStore store) {
         this.store = store;
     }
 
@@ -37,7 +34,7 @@ public class LoginController {
         Map<String, Object> user = store.authenticate(email,password);
         if (user == null) {
             store.recordAudit(email,"LOGIN_FAILURE","login","FAILURE");
-            flash.addFlashAttribute("message", "Email/password is incorrect or the demo account is locked.");
+            flash.addFlashAttribute("message", "Email or password is incorrect.");
             return "redirect:/login";
         }
         session.setAttribute("CURRENT_USER_ID", user.get("id"));
@@ -81,17 +78,6 @@ public class LoginController {
         model.addAttribute("users", rows); model.addAttribute("query",q);
         model.addAttribute("canManageRoles", "SYSTEM_ADMIN".equals(session.getAttribute("DEMO_ROLE")));
         return "admin-users";
-    }
-    @PostMapping("/admin/users/{id}/unlock") public String unlock(@PathVariable Long id, HttpSession session, RedirectAttributes flash) {
-        boolean admin="SYSTEM_ADMIN".equals(session.getAttribute("DEMO_ROLE"));
-        boolean unlocked=admin&&store.unlockUser(id);
-        store.recordAudit(String.valueOf(session.getAttribute("DEMO_USER_NAME")),"ACCOUNT_UNLOCK","User "+id,unlocked?"SUCCESS":"DENIED");
-        flash.addFlashAttribute("message",unlocked?"Account unlocked.":"Unlock was denied or the account is not locked."); return "redirect:/admin/users";
-    }
-    @PostMapping("/admin/users/{id}/lock") public String lock(@PathVariable Long id, HttpSession session, RedirectAttributes flash) {
-        boolean admin="SYSTEM_ADMIN".equals(session.getAttribute("DEMO_ROLE")); boolean locked=admin&&store.lockUser(id);
-        store.recordAudit(String.valueOf(session.getAttribute("DEMO_USER_NAME")),"ACCOUNT_LOCK","User "+id,locked?"SUCCESS":"DENIED");
-        flash.addFlashAttribute("message",locked?"Demo account locked.":"Lock was denied."); return "redirect:/admin/users";
     }
     @PostMapping("/admin/users/{id}/role") public String updateRole(
             @PathVariable Long id, @RequestParam String role,

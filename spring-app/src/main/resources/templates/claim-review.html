@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Claim Reviews')}"></head>
+<body>
+<div th:replace="~{layout :: shell('Claim Reviews', ~{::section})}">
+<section>
+  <div class="alert alert-info" th:if="${message}" th:text="${message}"></div>
+  <p>Review customer claims. Approved claims are added to Payouts.</p>
+  <p th:if="${#lists.isEmpty(claims)}" class="text-muted">No claims submitted yet.</p>
+  <div class="table-responsive"><table class="table table-striped align-middle">
+    <thead><tr><th>Claim</th><th>Customer</th><th>Policy</th><th>Incident</th><th>Reason</th><th>Amount</th><th>Status</th><th>Review</th></tr></thead>
+    <tbody><tr th:each="c : ${claims}"><td th:text="${c['id']}"></td><td th:text="${c['customer']}"></td><td th:text="${c['policyId']}"></td><td th:text="${c['incidentDate']}"></td><td th:text="${c['reason']}"></td><td th:text="${c['amount']}"></td><td th:text="${c['status']}"></td>
+      <td><form th:if="${c['status'] == 'PENDING_REVIEW'}" th:action="@{/claims/{id}/review(id=${c['id']})}" method="post" class="d-flex flex-column gap-2">
+        <select class="form-select form-select-sm" name="decision"><option value="APPROVED">Approve</option><option value="REJECTED">Reject</option></select>
+        <input class="form-control form-control-sm" name="reason" placeholder="Reason for rejection">
+        <button class="btn btn-sm btn-primary">Save review</button>
+      </form></td>
+    </tr></tbody>
+  </table></div>
+</section>
+</div>
+</body>
+</html>

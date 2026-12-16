@@ -1,6 +1,6 @@
-# Etiqa eMoney Spring MVC Progress Demo
+# Etiqa eMoney Phase 1 Demo
 
-This is the requirement-facing application. It uses Spring Boot with Spring MVC, Thymeleaf, Bootstrap CSS, JDBC, and the MySQL driver.
+Spring MVC and Thymeleaf provide the pages for M1–M8. Bootstrap and shared CSS provide the layout. Controllers handle form submissions and navigation. `DemoWorkflowStore` keeps the small amount of state needed to demonstrate data flow.
 
 ## Run
 
@@ -8,19 +8,10 @@ This is the requirement-facing application. It uses Spring Boot with Spring MVC,
 mvn -f spring-app/pom.xml spring-boot:run
 ```
 
-Open `http://localhost:8080`.
+Open http://localhost:8080. The login page lists the demo accounts. The seeded password is `Password1`.
 
-> **Classroom workflow:** pages are viewable without password login. The demo role is stored in the session and controls review/admin actions. Role changes, review decisions, notifications, and audit records use in-memory sample data and reset when the app restarts. This is not production authentication or database persistence.
+## Demo flow
 
-## Classroom workflow coverage
+A Customer submits a reinvestment request. A Finance Officer approves or rejects it. The Customer can then view the status and notification. For claims, open Track claim status, select Submit Claim, and choose an approved policy. A Finance Officer opens Claim reviews and approves or rejects the claim. Approval creates a pending payout that can be disbursed from Payouts. Other pages demonstrate withdrawals, gateway scenarios, reports and reconciliation using sample data.
 
-- M1–M8 Thymeleaf pages and in-memory interactions for payouts, wallet activity, withdrawals, reinvestment review, audit/compliance views, role management, gateway scenarios, notifications and reconciliation.
-- The app starts at login and accepts seeded in-memory demo credentials. The login and home pages show the test accounts for all four roles; seeded password is `Password1`.
-- New registrations create Customer demo accounts with an email and password. Passwords are hashed in memory, and three failed attempts lock a seeded demo account until a System Admin unlocks it.
-- Purchase applications do not deduct demo balance until Finance Officer approval; rejection leaves the balance unchanged.
-- Payout and withdrawal actions use the selected simulated gateway result. Successful wallet activity updates the balance, transaction list, alerts and audit trail.
-- Compliance report and audit filters, user search/role changes, demo account lock/unlock, and reconciliation results are sample-data workflows.
-
-## Demo limitations
-
-This milestone is a classroom demonstration backed by temporary in-memory state. Restarting the app resets the data. Seed credentials are intentionally displayed for testing and must never be reused outside this demo. It does not connect to MySQL, Maybank, Core Insurance System or Etiqa+ App. RM10 withdrawal minimum, RM5,000 daily cap and retry limit are proposed classroom values and should be confirmed by the team. This is not a production backend. The team contract remains unchanged.
+Data resets when the application restarts. There is no persistent database or external payment connection in this demo. The team contract remains unchanged.

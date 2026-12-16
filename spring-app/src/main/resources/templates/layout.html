@@ -28,6 +28,7 @@
       </th:block>
       <th:block th:if="${currentDemoRole == 'FINANCE_OFFICER'}">
         <div class="group">FINANCE OPERATIONS</div>
+        <a th:href="@{/claims/review}">Claim reviews</a>
         <a th:href="@{/payouts}">Payouts</a>
         <a th:href="@{/reconciliation}">Reconciliation</a>
         <a th:href="@{/compliance/reports}">Reinvestment review</a>

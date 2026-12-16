@@ -5,7 +5,7 @@
 <div th:replace="~{layout :: shell('Compliance Reports and Review', ~{::section})}">
 <section>
   <div class="alert alert-info" th:if="${message}" th:text="${message}"></div>
-  <p class="text-muted">In-memory classroom workflow. Finance Officer or Compliance Officer can approve or reject a pending reinvestment request.</p>
+  <p class="text-muted">In-memory classroom workflow. Finance Officer can approve or reject a pending reinvestment request.</p>
   <div class="row g-3 mb-4"><div class="col-md-4"><div class="card p-3">Pending review <strong th:text="${pendingCount}">0</strong></div></div><div class="col-md-4"><div class="card p-3">Approved <strong th:text="${approvedCount}">0</strong></div></div><div class="col-md-4"><div class="card p-3">Rejected <strong th:text="${rejectedCount}">0</strong></div></div></div>
   <h2 class="h5">Reinvestment review queue</h2>
   <div class="table-responsive"><table class="table table-striped align-middle"><thead><tr><th>Request</th><th>Customer</th><th>Product</th><th>Premium</th><th>Status</th><th>Review / reason</th></tr></thead>
@@ -15,7 +15,7 @@
       <select class="form-select form-select-sm" name="decision"><option value="APPROVED">Approve</option><option value="REJECTED">Reject</option></select>
       <input class="form-control form-control-sm" name="reason" placeholder="Reason (required for rejection)">
       <button class="btn btn-sm btn-primary">Submit review</button>
-    </form><span th:if="${!canReview and o['status'] == 'PENDING_REVIEW'}" class="small text-muted">Switch to Finance or Compliance Officer to review.</span><span th:if="${o['status'] != 'PENDING_REVIEW'}" class="small text-muted" th:text="|${o['reviewer']} · ${o['reviewedAt']}|"></span></td>
+    </form><span th:if="${!canReview and o['status'] == 'PENDING_REVIEW'}" class="small text-muted">Sign in as Finance Officer to review.</span><span th:if="${o['status'] != 'PENDING_REVIEW'}" class="small text-muted" th:text="|${o['reviewer']} · ${o['reviewedAt']}|"></span></td>
   </tr></tbody></table></div>
   <a class="btn btn-outline-secondary" th:href="@{/compliance/audit-logs}">View audit trail</a>
 </section>
